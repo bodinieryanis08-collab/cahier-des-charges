@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dual Boot — Cahier des Charges</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8f8fc;
+    --surface: #ffffff;
+    --surface2: #f0f0f8;
+    --win: #0078d4;
+    --ubuntu: #e95420;
+    --accent: #6d4aff;
+    --text: #111122;
+    --muted: #7070a0;
+    --border: #dcdcee;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND GRID */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.6;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+  }
+
+  /* HERO */
+  .hero {
+    padding: 80px 0 60px;
+    text-align: center;
+    position: relative;
+  }
+
+  .hero-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero-title {
+    font-size: clamp(40px, 8vw, 80px);
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 16px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero-title .win { color: var(--win); }
+  .hero-title .plus { color: var(--muted); margin: 0 12px; }
+  .hero-title .ub { color: var(--ubuntu); }
+
+  .hero-sub {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-meta {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 36px;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .badge {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .badge span { color: var(--text); }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin: 48px 0;
+  }
+
+  /* SECTION */
+  .section {
+    margin-bottom: 56px;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .section.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+
+  .section-num {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(167, 139, 250, 0.1);
+    border: 1px solid rgba(167, 139, 250, 0.2);
+    border-radius: 4px;
+    padding: 4px 8px;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* CARDS GRID */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: var(--accent); }
+
+  .card-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  .card p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text);
+    opacity: 0.9;
+  }
+
+  /* WHY GRID */
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .why-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .why-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+
+  .why-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .why-icon.win { background: rgba(0, 120, 212, 0.15); }
+  .why-icon.ub  { background: rgba(233, 84, 32, 0.15); }
+  .why-icon.both{ background: rgba(167, 139, 250, 0.15); }
+
+  .why-text { font-size: 14px; line-height: 1.6; color: var(--text); opacity: 0.85; }
+
+  /* SCOPE */
+  .scope-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 600px) { .scope-grid { grid-template-columns: 1fr; } }
+
+  .scope-card {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid var(--border);
+  }
+
+  .scope-card.included { border-top: 3px solid #22c55e; }
+  .scope-card.excluded { border-top: 3px solid #ef4444; }
+
+  .scope-card-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .scope-card.included .scope-card-title { color: #22c55e; }
+  .scope-card.excluded .scope-card-title { color: #ef4444; }
+
+  .scope-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+  .scope-list li {
+    font-size: 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    line-height: 1.5;
+    color: var(--text);
+    opacity: 0.85;
+  }
+
+  .scope-list li::before {
+    flex-shrink: 0;
+    margin-top: 2px;
+    font-size: 12px;
+  }
+
+  .scope-card.included .scope-list li::before { content: '✓'; color: #22c55e; }
+  .scope-card.excluded .scope-list li::before { content: '✗'; color: #ef4444; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  thead { background: var(--surface2); }
+
+  th {
+    padding: 14px 18px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+
+  td {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+    opacity: 0.85;
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+
+  .day-badge {
+    display: inline-block;
+    background: rgba(167, 139, 250, 0.12);
+    border: 1px solid rgba(167, 139, 250, 0.25);
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 11px;
+    border-radius: 4px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+
+  /* STEPS */
+  .steps { display: flex; flex-direction: column; gap: 16px; }
+
+  .step {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+
+  .step:hover { border-color: var(--accent); }
+
+  .step-num {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(167, 139, 250, 0.15);
+    border: 1px solid rgba(167, 139, 250, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .step-content { flex: 1; }
+
+  .step-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .step-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* RISKS */
+  .risk-row { display: flex; flex-direction: column; gap: 12px; }
+
+  .risk-card {
+    display: flex;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid #f59e0b;
+    border-radius: 0 12px 12px 0;
+    padding: 16px 20px;
+    align-items: flex-start;
+  }
+
+  .risk-icon { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
+
+  .risk-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #f59e0b;
+    margin-bottom: 4px;
+  }
+
+  .risk-sol {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  /* RESULT */
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+
+  .result-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: border-color 0.2s;
+  }
+
+  .result-item:hover { border-color: #22c55e; }
+
+  .result-check {
+    width: 28px;
+    height: 28px;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    color: #22c55e;
+  }
+
+  .result-text { font-size: 13px; line-height: 1.5; color: var(--text); opacity: 0.85; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 40px 0 20px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-label">Cahier des charges · Stage entreprise · 2026</div>
+    <h1 class="hero-title">
+      <span class="win">Windows</span>
+      <span class="plus">+</span>
+      <span class="ub">Ubuntu</span>
+    </h1>
+    <div class="hero-sub">Installation d'un système Dual Boot</div>
+    <div class="hero-meta">
+      <div class="badge">Rédigé par <span>BODINIER Yanis</span></div>
+      <div class="badge">Début <span>05 / 05 / 2026</span></div>
+      <div class="badge">Durée <span>1 semaine</span></div>
+      <div class="badge">Type <span>Installation système</span></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- 1. CONTEXTE -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2 class="section-title">Contexte et objectif</h2>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title">Mission</div>
+      <p>Dans le cadre de mon stage, j'ai été chargé d'installer un système en dual boot sur un ordinateur portable. L'objectif est de permettre à la machine de démarrer soit sur Windows 10, soit sur Ubuntu, selon les besoins.</p>
+    </div>
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-icon win">🪟</div>
+        <div class="why-text">Utiliser <strong>Windows 10</strong> pour les outils métier classiques (Office, logiciels propriétaires…)</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon ub">🐧</div>
+        <div class="why-text">Utiliser <strong>Ubuntu</strong> pour les développements, outils open source et tests sous Linux</div>
+      </div>
+      <div class="why-card">
+        <div class="why-icon both">💡</div>
+        <div class="why-text">Avoir les <strong>deux systèmes</strong> sur la même machine sans choisir définitivement</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. PERIMETRE -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2 class="section-title">Ce qu'on fait dans ce projet</h2>
+    </div>
+    <div class="scope-grid">
+      <div class="scope-card included">
+        <div class="scope-card-title">✓ Inclus</div>
+        <ul class="scope-list">
+          <li>Préparation du disque dur</li>
+          <li>Installation de Windows 10</li>
+          <li>Installation d'Ubuntu</li>
+          <li>Configuration du GRUB</li>
+          <li>Vérification des deux systèmes</li>
+        </ul>
+      </div>
+      <div class="scope-card excluded">
+        <div class="scope-card-title">✗ Non inclus</div>
+        <ul class="scope-list">
+          <li>Migration de données existantes</li>
+          <li>Installation de logiciels métier spécifiques</li>
+          <li>Configuration réseau avancée</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. MATERIEL -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2 class="section-title">Matériel et prérequis</h2>
+    </div>
+    <div class="table-wrap" style="margin-bottom:16px">
+      <table>
+        <thead>
+          <tr><th>Composant</th><th>Minimum requis</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Processeur</td><td>Intel/AMD 64 bits (x86_64)</td></tr>
+          <tr><td>RAM</td><td>4 Go (8 Go recommandés)</td></tr>
+          <tr><td>Disque dur</td><td>60 Go libres min. (100 Go conseillés)</td></tr>
+          <tr><td>Connexion Internet</td><td>Requise pour les mises à jour</td></tr>
+          <tr><td>Clé USB</td><td>2 clés USB de 8 Go minimum</td></tr>
+          <tr><td>BIOS/UEFI</td><td>Accès administrateur nécessaire</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title">Éléments à télécharger</div>
+      <p>Image ISO Windows 10 (site officiel Microsoft) · Image ISO Ubuntu (ubuntu.com) · Logiciel <strong>Rufus</strong> pour créer les clés USB bootables</p>
+    </div>
+  </div>
+
+  <!-- 4. PLANNING -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2 class="section-title">Planning de la semaine</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Jour</th><th>Phase</th><th>Tâches</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="day-badge">Jour 1</span></td><td>Préparation</td><td>Téléchargement des ISO, création des clés USB bootables, sauvegarde des données</td></tr>
+          <tr><td><span class="day-badge">Jour 2</span></td><td>Installation Windows</td><td>Partitionnement du disque, installation de Windows 10, configuration de base</td></tr>
+          <tr><td><span class="day-badge">Jour 3</span></td><td>Installation Ubuntu</td><td>Installation d'Ubuntu sur la seconde partition, configuration du GRUB</td></tr>
+          <tr><td><span class="day-badge">Jour 4</span></td><td>Vérifications</td><td>Tests de démarrage, vérification des deux systèmes, résolution des problèmes</td></tr>
+          <tr><td><span class="day-badge">Jour 5</span></td><td>Finalisation</td><td>Mises à jour des deux OS, rédaction du compte-rendu, présentation</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 5. ETAPES -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2 class="section-title">Étapes d'installation</h2>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <div class="step-title">Sauvegarde</div>
+          <div class="step-desc">Sauvegarder toutes les données importantes sur un disque externe ou dans le cloud. Étape non négociable : l'installation efface le disque.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <div class="step-title">Création des clés USB</div>
+          <div class="step-desc">Télécharger les ISO Windows 10 et Ubuntu. Utiliser Rufus pour flasher chaque ISO sur une clé USB séparée.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <div class="step-title">Installation de Windows 10</div>
+          <div class="step-desc">Démarrer sur la clé USB Windows via le BIOS/UEFI. Choisir "Installation personnalisée", créer une partition pour Windows (~50 Go) et laisser de l'espace non alloué pour Ubuntu.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <div class="step-title">Installation d'Ubuntu</div>
+          <div class="step-desc">Démarrer sur la clé USB Ubuntu. Choisir "Installer Ubuntu à côté de Windows", définir la taille de la partition. Ubuntu installe automatiquement le GRUB.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-content">
+          <div class="step-title">Vérification</div>
+          <div class="step-desc">Redémarrer la machine, vérifier que le menu GRUB s'affiche, puis tester le démarrage sur Windows 10 et sur Ubuntu.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. RISQUES -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2 class="section-title">Risques et précautions</h2>
+    </div>
+    <div class="risk-row">
+      <div class="risk-card">
+        <div class="risk-icon">💾</div>
+        <div>
+          <div class="risk-label">Perte de données</div>
+          <div class="risk-sol">Sauvegarder TOUT avant de commencer</div>
+        </div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-icon">⚠️</div>
+        <div>
+          <div class="risk-label">Windows écrase GRUB</div>
+          <div class="risk-sol">Installer Windows EN PREMIER, Ubuntu EN SECOND</div>
+        </div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-icon">🗂️</div>
+        <div>
+          <div class="risk-label">Mauvais partitionnement</div>
+          <div class="risk-sol">Vérifier 2 fois avant de valider, ne pas se précipiter</div>
+        </div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-icon">🔧</div>
+        <div>
+          <div class="risk-label">BIOS non configuré</div>
+          <div class="risk-sol">Vérifier que le Secure Boot est désactivé pour Ubuntu</div>
+        </div>
+      </div>
+      <div class="risk-card">
+        <div class="risk-icon">💽</div>
+        <div>
+          <div class="risk-label">Espace insuffisant</div>
+          <div class="risk-sol">Prévoir au minimum 50 Go par système</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. RESULTAT -->
+  <div class="section">
+    <div class="section-header">
+      <span class="section-num">07</span>
+      <h2 class="section-title">Résultat attendu</h2>
+    </div>
+    <div class="result-grid">
+      <div class="result-item">
+        <div class="result-check">✓</div>
+        <div class="result-text">Menu GRUB affiché au démarrage</div>
+      </div>
+      <div class="result-item">
+        <div class="result-check">✓</div>
+        <div class="result-text">Windows 10 démarre et fonctionne normalement</div>
+      </div>
+      <div class="result-item">
+        <div class="result-check">✓</div>
+        <div class="result-text">Ubuntu démarre et fonctionne normalement</div>
+      </div>
+      <div class="result-item">
+        <div class="result-check">✓</div>
+        <div class="result-text">Les deux systèmes sont indépendants</div>
+      </div>
+      <div class="result-item">
+        <div class="result-check">✓</div>
+        <div class="result-text">Compte-rendu d'installation rédigé</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Document rédigé par BODINIER Yanis — 2026
+  </div>
+
+</div>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.section').forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
